@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subway Online</title>
+    <style>
+        @font-face {
+            font-family: oi;
+            src: url(Cocogoose-Pro-Darkmode-trial.ttf);
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --color-green: #008744;
+            --color-yellow: #FFC72C;
+            --color-white: #FFFFFF;
+            --color-black: #222222;
+            --color-light-gray: #f4f4f4;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--color-light-gray);
+            color: var(--color-black);
+        }
+
+        .header {
+            background-color: var(--color-green);
+            color: var(--color-white);
+            text-align: center;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 3.9em;
+            color: var(--color-yellow);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 15px;
+            font-family: oi;
+        }
+
+        header p {
+            font-size: 1.3em;
+            font-family: oi;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: var(--color-white);
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            border-bottom: 2px solid var(--color-green);
+            padding-bottom: 10px;
+            color: var(--color-green);
+            font-family: oi;
+        }
+        section p{
+            font-family: oi;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .option-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            background-color: var(--color-white);
+        }
+
+        .option-item:hover, .option-item.selected {
+            border-color: var(--color-yellow);
+            box-shadow: 0 0 10px rgba(255, 199, 44, 0.5);
+            transform: translateY(-5px);
+        }
+
+        .option-item img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 8px;
+        }
+
+        .option-item p {
+            margin: 0;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        
+        #order-summary {
+            background-color: var(--color-light-gray);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+
+        #order-summary h2 {
+            color: var(--color-green);
+            border-bottom: 2px solid var(--color-green);
+            padding-bottom: 10px;
+        }
+
+        #summary-list li {
+            list-style: none;
+            padding: 5px 0;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        #summary-list li:last-child {
+            border-bottom: none;
+        }
+
+        .total-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        #checkout-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--color-white);
+            background-color: var(--color-green);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+
+        #checkout-btn:hover {
+            background-color: #006b3a;
+        }
+
+        .feedback-message {
+            text-align: center;
+            font-size: 1.2em;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-weight: bold;
+        }
+
+        .feedback-message.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .feedback-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Modal de Finalização de Compra */
+        #checkout-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: var(--color-white);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .modal-content h3 {
+            color: var(--color-green);
+            margin-top: 0;
+            border-bottom: 2px solid var(--color-green);
+            padding-bottom: 10px;
+        }
+
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 2em;
+            font-weight: bold;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close-button:hover {
+            color: #555;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--color-yellow);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        #submit-btn {
+            padding: 12px 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: var(--color-white);
+            background-color: var(--color-green);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #submit-btn:hover {
+            background-color: #006b3a;
+        }
+        #checkout-btn{
+            font-family: oi;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1>Subway Online</h1>
+        <p>Monte seu lanche do seu jeito!</p>
+    </header>
+
+    <main class="container">
+
+        <section class="section">
+            <h2>1. Escolha o Pão</h2>
+            <div class="options-grid" id="bread-options">
+                <div class="option-item" data-name="Pão branco italiano" data-price="13.90">
+                    <img src="https://subwaypt.com/images/panes/pan-blanco-italiano.jpg" alt="Pão branco italiano">
+                    <p>Pão branco italiano</p>
+                </div>
+                <div class="option-item" data-name="Pão com Sementes" data-price="12.49">
+                    <img src="https://subwaypt.com/images/panes/pan-multisemillas.jpg" alt="Pão com Sementes">
+                    <p>Pão com Sementes</p>
+                </div>
+                <div class="option-item" data-name="Pão Integral" data-price="6.00">
+                    <img src="https://subwaypt.com/images/panes/pan-integral.jpg" alt="Pão Integral">
+                    <p>Pão Integral</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>2. Escolha o Recheio</h2>
+            <div class="options-grid" id="filling-options">
+                <div class="option-item" data-name="Frango com Cream Cheese" data-price="9.00">
+                    <img src="https://guiagphr.com.br/wp-content/uploads/2023/09/Frango-Defumado-Creamcheese-Bacon-30cm-hero-StudioDrops-06-07-2026-BB-scaled.jpg" alt="Frango com Cream Cheese">
+                    <p>Frango com Cream Cheese</p>
+                </div>
+                <div class="option-item" data-name="Carne seca com Cream Cheese" data-price="11.00">
+                    <img src="https://gkpb.com.br/wp-content/uploads/2023/03/Subway-lanca-o-primeiro-sanduiche-de-carne-seca-com-cream-cheese-da-rede.jpg" alt="Carne seca com Cream Cheese">
+                    <p>Carne seca com Cream Cheese</p>
+                </div>
+                <div class="option-item" data-name="Vegetariano" data-price="9.00">
+                    <img src="https://sbw-cms.zamp.com.br/foto_desktop_sanduiches_veg_vegetariano_767cc206a8/foto_desktop_sanduiches_veg_vegetariano_767cc206a8.jpg" alt="Vegetariano">
+                    <p>Vegetariano</p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="section">
+            <h2>3. Queijo e Extras (Opcionais)</h2>
+            <div class="options-grid" id="extras-options">
+                <div class="option-item" data-name="Queijo Suíço" data-price="4.00" data-type="extra">
+                    <img src="https://s2.glbimg.com/1D2JnrczfBDNLZMWNRrnV9gpTws=/620x455/e.glbimg.com/og/ed/f/original/2019/07/01/gettyimages-155749054.jpg" alt="Queijo Suíço">
+                    <p>Queijo Suíço</p>
+                </div>
+                <div class="option-item" data-name="Queijo Cheddar" data-price="3.50" data-type="extra">
+                    <img src="https://imperiodoscocos.com.br/loja/wp-content/uploads/2021/04/chedar.jpg" alt="Queijo Cheddar">
+                    <p>Queijo Cheddar</p>
+                </div>
+                <div class="option-item" data-name="Bacon" data-price="4.50" data-type="extra">
+                    <img src="https://superprix.vteximg.com.br/arquivos/ids/193307-600-600/51780.png?v=637478751038270000" alt="Bacon">
+                    <p>Bacon</p>
+                </div>
+                <div class="option-item" data-name="Salame" data-price="5.00" data-type="extra">
+                    <img src="https://www.banca43.com.br/cdn/imagens/produtos/det/8905.jpg" alt="Salame">
+                    <p>Salame</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>4. Saladas e Molhos (Inclusos)</h2>
+            <div class="options-grid" id="veggie-options">
+                <div class="option-item" data-name="Alface" data-price="2.00" data-type="veggie">
+                    <img src="https://cdn.awsli.com.br/600x1000/1982/1982052/produto/174027508/53c931b15d.jpg" alt="Alface">
+                    <p>Alface</p>
+                </div>
+                <div class="option-item" data-name="Tomate" data-price="2.50" data-type="veggie">
+                    <img src="https://redemix.vteximg.com.br/arquivos/ids/206084-1000-1000/1644.jpg?v=638350587987700000" alt="Tomate">
+                    <p>Tomate</p>
+                </div>
+                <div class="option-item" data-name="Picles" data-price="3.00" data-type="veggie">
+                    <img src="https://media.istockphoto.com/id/869118084/pt/foto/salt-cucumber-isolated-on-a-white-background.jpg?s=612x612&w=0&k=20&c=Ky7l9UBg_l1JIuHUqxzNUituG0lAxG3EMfFJ7_oKlFM=" alt="Picles">
+                    <p>Picles</p>
+                </div>
+                <div class="option-item" data-name="Azeitona" data-price="1.00" data-type="veggie">
+                    <img src="https://www.cerealistaexpress.com.br/media/tmp/webp/catalog/product/cache/1/image/420x545/9df78eab33525d08d6e5fb8d27136e95/a/z/azeitona-verde-sem-caro_o-a-granel-cerealista-express_jpg.webp" alt="Azeitona">
+                    <p>Azeitona</p>
+                </div>
+                <div class="option-item" data-name="Cebola Roxa" data-price="3.00" data-type="veggie">
+                    <img src="https://hiperideal.vtexassets.com/arquivos/ids/167608/12424.jpg?v=636615815976730000" alt="Cebola Roxa">
+                    <p>Cebola Roxa</p>
+                </div>
+            </div>
+        </section>
+        
+        <hr>
+
+        <section id="order-summary">
+            <h2>Resumo do Pedido</h2>
+            <ul id="summary-list">
+                </ul>
+            <div class="total-price">
+                <span>Total:</span>
+                <span id="total-price-value">R$ 0,00</span>
+            </div>
+            <button id="checkout-btn">Finalizar Pedido</button>
+            <div class="feedback-message" id="feedback-message"></div>
+        </section>
+    
+    </main>
+
+    <div id="checkout-modal">
+        <div class="modal-content">
+            <span class="close-button" id="close-modal">&times;</span>
+            <h3>Dados para Finalizar o Pedido</h3>
+            <form id="checkout-form">
+                <div class="form-group">
+                    <label for="name">Nome Completo</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="cpf">CPF</label>
+                    <input type="text" id="cpf" required>
+                </div>
+                <div class="form-group">
+                    <label for="address">Endereço de Entrega</label>
+                    <input type="text" id="address" required>
+                </div>
+                <div class="form-group">
+                    <label for="dob">Data de Nascimento</label>
+                    <input type="date" id="dob" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Telefone</label>
+                    <input type="tel" id="phone" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" id="submit-btn">Comprar Agora</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const breadOptions = document.getElementById('bread-options');
+            const fillingOptions = document.getElementById('filling-options');
+            const extrasOptions = document.getElementById('extras-options');
+            const veggieOptions = document.getElementById('veggie-options');
+            const summaryList = document.getElementById('summary-list');
+            const totalPriceValue = document.getElementById('total-price-value');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            const feedbackMessage = document.getElementById('feedback-message');
+            const checkoutModal = document.getElementById('checkout-modal');
+            const closeModalBtn = document.getElementById('close-modal');
+            const checkoutForm = document.getElementById('checkout-form');
+
+            const order = {
+                bread: null,
+                filling: null,
+                extras: [],
+                veggies: []
+            };
+
+            const basePrice = 5.00; // Preço inicial do lanche.
+
+            function updateSummaryAndPrice() {
+                summaryList.innerHTML = '';
+                let totalPrice = basePrice;
+
+                const selectedBread = order.bread;
+                if (selectedBread) {
+                    const listItem = document.createElement('li');
+                    listItem.textContent = `Pão: ${selectedBread.name} (R$ ${selectedBread.price.toFixed(2).replace('.', ',')})`;
+                    summaryList.appendChild(listItem);
+                    totalPrice += selectedBread.price;
+                }
+
+                const selectedFilling = order.filling;
+                if (selectedFilling) {
+                    const listItem = document.createElement('li');
+                    listItem.textContent = `Recheio: ${selectedFilling.name} (R$ ${selectedFilling.price.toFixed(2).replace('.', ',')})`;
+                    summaryList.appendChild(listItem);
+                    totalPrice += selectedFilling.price;
+                }
+
+                if (order.extras.length > 0) {
+                    const extrasList = document.createElement('li');
+                    extrasList.textContent = `Extras: ${order.extras.map(item => item.name).join(', ')}`;
+                    summaryList.appendChild(extrasList);
+                    order.extras.forEach(extra => {
+                        totalPrice += extra.price;
+                    });
+                }
+                
+                if (order.veggies.length > 0) {
+                    const veggiesList = document.createElement('li');
+                    veggiesList.textContent = `Saladas e Molhos: ${order.veggies.map(item => item.name).join(', ')}`;
+                    summaryList.appendChild(veggiesList);
+                    order.veggies.forEach(veggie => {
+                        totalPrice += veggie.price;
+                    });
+                }
+                
+
+                totalPriceValue.textContent = `R$ ${totalPrice.toFixed(2).replace('.', ',')}`;
+            }
+            
+            function handleOptionClick(event, sectionType) {
+                const target = event.currentTarget;
+                const name = target.getAttribute('data-name');
+                const price = parseFloat(target.getAttribute('data-price'));
+
+                if (sectionType === 'single') {
+                    // Lógica para Pão e Recheio (seleção única)
+                    const currentSelected = target.parentElement.querySelector('.selected');
+                    if (currentSelected) {
+                        currentSelected.classList.remove('selected');
+                    }
+                    target.classList.add('selected');
+
+                    if (target.parentElement.id === 'bread-options') {
+                        order.bread = { name, price };
+                    } else if (target.parentElement.id === 'filling-options') {
+                        order.filling = { name, price };
+                    }
+                } else if (sectionType === 'multiple') {
+                    // Lógica para Extras e Saladas (seleção múltipla)
+                    const isSelected = target.classList.toggle('selected');
+                    const item = { name, price };
+
+                    let currentList = order[target.getAttribute('data-type') + 's'];
+                    
+                    if (isSelected) {
+                        if (!currentList.some(i => i.name === name)) {
+                            currentList.push(item);
+                        }
+                    } else {
+                        order[target.getAttribute('data-type') + 's'] = currentList.filter(i => i.name !== name);
+                    }
+                }
+                updateSummaryAndPrice();
+            }
+
+            breadOptions.addEventListener('click', (e) => {
+                const item = e.target.closest('.option-item');
+                if (item) {
+                    handleOptionClick({ currentTarget: item }, 'single');
+                }
+            });
+
+            fillingOptions.addEventListener('click', (e) => {
+                const item = e.target.closest('.option-item');
+                if (item) {
+                    handleOptionClick({ currentTarget: item }, 'single');
+                }
+            });
+
+            extrasOptions.addEventListener('click', (e) => {
+                const item = e.target.closest('.option-item');
+                if (item) {
+                    handleOptionClick({ currentTarget: item }, 'multiple');
+                }
+            });
+            
+            veggieOptions.addEventListener('click', (e) => {
+                const item = e.target.closest('.option-item');
+                if (item) {
+                    handleOptionClick({ currentTarget: item }, 'multiple');
+                }
+            });
+
+            checkoutBtn.addEventListener('click', () => {
+                if (!order.bread || !order.filling) {
+                    feedbackMessage.textContent = 'Por favor, selecione o pão e o recheio para continuar.';
+                    feedbackMessage.className = 'feedback-message error';
+                    feedbackMessage.style.display = 'block';
+                    return;
+                }
+                
+                feedbackMessage.style.display = 'none';
+                checkoutModal.style.display = 'flex';
+            });
+            
+            closeModalBtn.addEventListener('click', () => {
+                checkoutModal.style.display = 'none';
+            });
+
+            checkoutForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const formData = {
+                    name: document.getElementById('name').value,
+                    cpf: document.getElementById('cpf').value,
+                    address: document.getElementById('address').value,
+                    dob: document.getElementById('dob').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value
+                };
+
+                console.log('Dados do cliente:', formData);
+                
+                checkoutModal.style.display = 'none';
+                feedbackMessage.textContent = 'Pedido finalizado com sucesso! Em breve, seu sanduíche estará pronto para retirada.';
+                feedbackMessage.className = 'feedback-message success';
+                feedbackMessage.style.display = 'block';
+
+                setTimeout(() => {
+                    window.location.reload();
+                }, 4000);
+            });
+        });
+    </script>
+</body>
+</html>
